@@ -1,0 +1,20 @@
+## .NET
+bin/
+obj/
+*.dll
+*.pdb
+*.cache
+
+## Visual Studio
+.vs/
+
+## Build results
+*.exe
+*.msi
+
+## NuGet
+packages/
+
+## OS
+Thumbs.db
+Desktop.ini
