@@ -1,0 +1,378 @@
+<Window x:Class="MusicShare.UI.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d"
+        Title="🎵 MusicShare - 游戏音乐分享器"
+        Height="830" Width="560"
+        ResizeMode="NoResize"
+        WindowStartupLocation="CenterScreen"
+        Closing="Window_Closing"
+        Background="#0f0f1a"
+        Foreground="#e0e0e0">
+
+    <Window.Resources>
+        <Style TargetType="Slider">
+            <Setter Property="Height" Value="4"/>
+            <Setter Property="Minimum" Value="0"/>
+            <Setter Property="Maximum" Value="100"/>
+        </Style>
+        <Style TargetType="ComboBoxItem">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="#d0d0e0"/>
+            <Setter Property="Padding" Value="10,8"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ComboBoxItem">
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}"
+                                Padding="{TemplateBinding Padding}" CornerRadius="4">
+                            <ContentPresenter/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#2a2a50"/>
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#c92a5b"/>
+                                <Setter Property="Foreground" Value="White"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <Grid Margin="20,16,20,14">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>   <!-- 0: 标题 -->
+            <RowDefinition Height="Auto"/>   <!-- 1: 分隔线 -->
+            <RowDefinition Height="Auto"/>   <!-- 2: 设置 App 路由 -->
+            <RowDefinition Height="Auto"/>   <!-- 3: 音乐捕获设备 -->
+            <RowDefinition Height="Auto"/>   <!-- 4: 麦克风 -->
+            <RowDefinition Height="Auto"/>   <!-- 5: 混音输出 -->
+            <RowDefinition Height="Auto"/>   <!-- 6: 波形 -->
+            <RowDefinition Height="Auto"/>   <!-- 7: 音量 -->
+            <RowDefinition Height="Auto"/>   <!-- 8: 按钮 -->
+            <RowDefinition Height="Auto"/>   <!-- 9: 状态 -->
+            <RowDefinition Height="*"/>      <!-- 10: 日志 -->
+        </Grid.RowDefinitions>
+
+        <!-- 标题 -->
+        <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,10">
+            <TextBlock Text="🎵" FontSize="26" VerticalAlignment="Center" Margin="0,0,8,0"/>
+            <TextBlock Text="MusicShare" FontSize="20" FontWeight="Bold" VerticalAlignment="Center"
+                       Foreground="#ffffff"/>
+            <TextBlock Text=" · 游戏音乐分享" FontSize="12" VerticalAlignment="Bottom"
+                       Foreground="#555570" Margin="6,2,0,0"/>
+        </StackPanel>
+
+        <Separator Grid.Row="1" Background="#1e1e30" Margin="0,0,0,12"/>
+
+        <!-- 第①步：设置 App 路由 -->
+        <Border Grid.Row="2" Background="#12122a" CornerRadius="10"
+                Padding="14,12" Margin="0,0,0,10">
+            <StackPanel>
+                <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                    <TextBlock Text="① " FontSize="14" FontWeight="Bold"
+                               Foreground="#e94560" VerticalAlignment="Center"/>
+                    <TextBlock Text="设置 App 音频路由" FontSize="13" FontWeight="SemiBold"
+                               Foreground="#ccccdd" VerticalAlignment="Center"/>
+                </StackPanel>
+                <TextBlock Text="把音乐 App 的输出设备改为虚拟音频线（如 CABLE Input），软件从 CABLE Output 录音端点无损捕获"
+                           Foreground="#8888aa" FontSize="11" Margin="0,0,0,8"
+                           TextWrapping="Wrap"/>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="8"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Button Grid.Column="0" x:Name="BtnRouteBefore"
+                            Content="⚙  开始前：打开 Windows 声音设置"
+                            Click="BtnRouteBefore_Click"
+                            Background="#2a2a50" Foreground="#e94560"
+                            BorderBrush="#3a3a65" BorderThickness="1"
+                            Height="34" FontSize="12" FontWeight="SemiBold" Cursor="Hand">
+                        <Button.Template>
+                            <ControlTemplate TargetType="Button">
+                                <Border x:Name="Bd"
+                                        Background="{TemplateBinding Background}"
+                                        BorderBrush="{TemplateBinding BorderBrush}"
+                                        BorderThickness="{TemplateBinding BorderThickness}"
+                                        CornerRadius="6">
+                                    <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter TargetName="Bd" Property="Background" Value="#3a3a70"/>
+                                    </Trigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </Button.Template>
+                    </Button>
+                    <Button Grid.Column="2" x:Name="BtnRouteAfter"
+                            Content="⚙  停止后：恢复默认设备"
+                            Click="BtnRouteAfter_Click"
+                            Background="#2a2a50" Foreground="#4ecdc4"
+                            BorderBrush="#3a3a65" BorderThickness="1"
+                            Height="34" FontSize="12" FontWeight="SemiBold" Cursor="Hand">
+                        <Button.Template>
+                            <ControlTemplate TargetType="Button">
+                                <Border x:Name="Bd"
+                                        Background="{TemplateBinding Background}"
+                                        BorderBrush="{TemplateBinding BorderBrush}"
+                                        BorderThickness="{TemplateBinding BorderThickness}"
+                                        CornerRadius="6">
+                                    <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter TargetName="Bd" Property="Background" Value="#3a3a70"/>
+                                    </Trigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </Button.Template>
+                    </Button>
+                </Grid>
+            </StackPanel>
+        </Border>
+
+        <!-- ② 音乐捕获设备 -->
+        <StackPanel Grid.Row="3" Margin="0,0,0,10">
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                <TextBlock Text="② " FontSize="13" FontWeight="Bold"
+                           Foreground="#e94560" VerticalAlignment="Center"/>
+                <TextBlock Text="🎵 音乐捕获设备 (录音端点)" FontSize="12" FontWeight="SemiBold"
+                           Foreground="#ccccdd" VerticalAlignment="Center"/>
+            </StackPanel>
+            <ComboBox x:Name="CmbCaptureDevice"/>
+            <TextBlock Text="选择 CABLE Output（录音端点），通过驱动直通无损捕获音乐"
+                       Foreground="#555570" FontSize="11" Margin="2,6,0,0"/>
+        </StackPanel>
+
+        <!-- ③ 麦克风 -->
+        <StackPanel Grid.Row="4" Margin="0,0,0,10">
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                <TextBlock Text="③ " FontSize="13" FontWeight="Bold"
+                           Foreground="#e94560" VerticalAlignment="Center"/>
+                <TextBlock Text="🎤 麦克风" FontSize="12" FontWeight="SemiBold"
+                           Foreground="#ccccdd" VerticalAlignment="Center"/>
+            </StackPanel>
+            <ComboBox x:Name="CmbMicDevice"/>
+        </StackPanel>
+
+        <!-- ④ 混音输出 -->
+        <StackPanel Grid.Row="5" Margin="0,0,0,10">
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                <TextBlock Text="④ " FontSize="13" FontWeight="Bold"
+                           Foreground="#e94560" VerticalAlignment="Center"/>
+                <TextBlock Text="🔊 混音输出" FontSize="12" FontWeight="SemiBold"
+                           Foreground="#ccccdd" VerticalAlignment="Center"/>
+            </StackPanel>
+            <ComboBox x:Name="CmbOutputDevice"/>
+            <TextBlock Text="音乐+麦克风混合后输出（游戏语音输入选此设备的 Output 端）"
+                       Foreground="#555570" FontSize="11" Margin="2,6,0,0" TextWrapping="Wrap"/>
+        </StackPanel>
+
+        <!-- 波形 -->
+        <Border Grid.Row="6" Background="#12122a" CornerRadius="10"
+                Padding="12,10" Margin="0,0,0,12">
+            <StackPanel>
+                <TextBlock Text="📊 音频波形" FontSize="11" FontWeight="SemiBold"
+                           Foreground="#8888aa" Margin="0,0,0,8"/>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="8"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Border Grid.Column="0" Background="#0a0a18" CornerRadius="6" Padding="8,6">
+                        <StackPanel>
+                            <TextBlock Text="🎵 音乐捕获" FontSize="10"
+                                       Foreground="#e94560" Margin="0,0,0,4"/>
+                            <Canvas x:Name="CanvasMusicWaveform" Height="50" Background="Transparent"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Grid.Column="2" Background="#0a0a18" CornerRadius="6" Padding="8,6">
+                        <StackPanel>
+                            <TextBlock Text="🔊 混合输出" FontSize="10"
+                                       Foreground="#4ecdc4" Margin="0,0,0,4"/>
+                            <Canvas x:Name="CanvasOutputWaveform" Height="50" Background="Transparent"/>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </StackPanel>
+        </Border>
+
+        <!-- 音量 -->
+        <Border Grid.Row="7" Background="#12122a" CornerRadius="10"
+                Padding="16,12" Margin="0,0,0,14">
+            <StackPanel>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0">
+                        <TextBlock Text="🎵 音乐音量" FontSize="11" FontWeight="SemiBold"
+                                   Foreground="#e94560" HorizontalAlignment="Center" Margin="0,0,0,8"/>
+                        <Slider x:Name="SliderMusicVolume" Value="80"
+                                TickFrequency="5" IsSnapToTickEnabled="True"
+                                ValueChanged="SliderMusicVolume_ValueChanged"/>
+                        <TextBlock x:Name="LblMusicVolume" Text="80%"
+                                   HorizontalAlignment="Center" FontSize="14" FontWeight="Bold"
+                                   Foreground="#e94560" Margin="0,8,0,0"/>
+                    </StackPanel>
+                    <Border Grid.Column="1" Background="#2a2a45" Width="1" Margin="8,8"/>
+                    <StackPanel Grid.Column="2">
+                        <TextBlock Text="🎤 麦克风音量" FontSize="11" FontWeight="SemiBold"
+                                   Foreground="#4ecdc4" HorizontalAlignment="Center" Margin="0,0,0,8"/>
+                        <Slider x:Name="SliderMicVolume" Value="100"
+                                TickFrequency="5" IsSnapToTickEnabled="True"
+                                ValueChanged="SliderMicVolume_ValueChanged"/>
+                        <TextBlock x:Name="LblMicVolume" Text="100%"
+                                   HorizontalAlignment="Center" FontSize="14" FontWeight="Bold"
+                                   Foreground="#4ecdc4" Margin="0,8,0,0"/>
+                    </StackPanel>
+                </Grid>
+
+                <!-- 本地监听 -->
+                <Border Background="#1a1a35" CornerRadius="6" Padding="12,10" Margin="0,10,0,0">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,12,0">
+                            <CheckBox x:Name="ChkMonitorEnabled" IsChecked="True"
+                                      Checked="ChkMonitorEnabled_Changed" Unchecked="ChkMonitorEnabled_Changed"
+                                      VerticalAlignment="Center" Margin="0,0,6,0">
+                                <CheckBox.Template>
+                                    <ControlTemplate TargetType="CheckBox">
+                                        <Grid>
+                                            <Border x:Name="Bd" Width="36" Height="20" CornerRadius="10"
+                                                    Background="#4ecdc4">
+                                                <Ellipse x:Name="Dot" Fill="White" Width="16" Height="16"
+                                                         HorizontalAlignment="Right" VerticalAlignment="Center"
+                                                         Margin="0,0,2,0"/>
+                                            </Border>
+                                            <ContentPresenter/>
+                                        </Grid>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsChecked" Value="False">
+                                                <Setter TargetName="Bd" Property="Background" Value="#3a3a55"/>
+                                                <Setter TargetName="Dot" Property="HorizontalAlignment" Value="Left"/>
+                                                <Setter TargetName="Dot" Property="Margin" Value="2,0,0,0"/>
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </CheckBox.Template>
+                            </CheckBox>
+                            <TextBlock Text="🔊 本地监听" FontSize="11" FontWeight="SemiBold"
+                                       Foreground="#4ecdc4" VerticalAlignment="Center"/>
+                            <TextBlock Text="（音乐原声 → 耳机）" FontSize="10"
+                                       Foreground="#666680" VerticalAlignment="Center" Margin="4,1,0,0"/>
+                        </StackPanel>
+                        <Slider Grid.Column="1" x:Name="SliderMonitorVolume" Value="100"
+                                TickFrequency="5" IsSnapToTickEnabled="True"
+                                ValueChanged="SliderMonitorVolume_ValueChanged"/>
+                        <TextBlock Grid.Column="2" x:Name="LblMonitorVolume" Text="100%"
+                                   FontSize="13" FontWeight="Bold"
+                                   Foreground="#4ecdc4" VerticalAlignment="Center"
+                                   Margin="10,0,0,0" Width="36" TextAlignment="Right"/>
+                    </Grid>
+                </Border>
+            </StackPanel>
+        </Border>
+
+        <!-- 开始按钮 -->
+        <Button Grid.Row="8" x:Name="BtnStart"
+                Content="▶  开始分享"
+                Click="BtnStart_Click"
+                Background="#c92a5b" Foreground="White"
+                BorderThickness="0"
+                Height="44" FontSize="15" FontWeight="Bold" Cursor="Hand">
+            <Button.Template>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="Bd" Background="{TemplateBinding Background}"
+                            CornerRadius="8" Padding="0">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Bd" Property="Background" Value="#e04070"/>
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="Bd" Property="Background" Value="#a81845"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Button.Template>
+        </Button>
+
+        <!-- 状态 -->
+        <Border Grid.Row="9" Background="#0a0a18" CornerRadius="8"
+                Padding="12,8" Margin="0,10,0,0">
+            <StackPanel Orientation="Horizontal">
+                <Ellipse x:Name="StatusDot" Width="8" Height="8"
+                         Fill="#ff4444" Margin="0,2,8,0"/>
+                <TextBlock x:Name="LblStatus" Text="未启动"
+                           FontSize="12" FontWeight="SemiBold"
+                           Foreground="#ff4444" VerticalAlignment="Center"/>
+            </StackPanel>
+        </Border>
+
+        <!-- 日志 -->
+        <Border Grid.Row="10" Background="#0a0a18" CornerRadius="8"
+                Padding="12,8" Margin="0,8,0,0">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+                <Grid Grid.Row="0" Margin="0,0,0,6">
+                    <TextBlock Text="📋 日志" FontSize="11" FontWeight="SemiBold"
+                               Foreground="#8888aa" VerticalAlignment="Center"/>
+                    <Button x:Name="BtnCopyLog" Content="📋 复制"
+                            Click="BtnCopyLog_Click"
+                            HorizontalAlignment="Right" Width="70" Height="26"
+                            Background="#1a1a2e" Foreground="#aaaacc"
+                            BorderBrush="#2a2a45" BorderThickness="1"
+                            FontSize="11" Cursor="Hand">
+                        <Button.Template>
+                            <ControlTemplate TargetType="Button">
+                                <Border x:Name="Bd"
+                                        Background="{TemplateBinding Background}"
+                                        BorderBrush="{TemplateBinding BorderBrush}"
+                                        BorderThickness="{TemplateBinding BorderThickness}"
+                                        CornerRadius="4">
+                                    <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter TargetName="Bd" Property="Background" Value="#2a2a50"/>
+                                    </Trigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </Button.Template>
+                    </Button>
+                </Grid>
+                <TextBox x:Name="TxtLog" Grid.Row="1"
+                         Background="#050510" Foreground="#8888aa"
+                         BorderBrush="#1a1a30" BorderThickness="1"
+                         FontFamily="Consolas" FontSize="11"
+                         IsReadOnly="True"
+                         VerticalScrollBarVisibility="Auto"
+                         HorizontalScrollBarVisibility="Auto"
+                         TextWrapping="NoWrap"
+                         MinHeight="70"
+                         AcceptsReturn="True"/>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>
